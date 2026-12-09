@@ -12,7 +12,7 @@ if (arg === "--start") {
   const state = randomBytes(16).toString("hex");
   writeFileSync(PEND, JSON.stringify({ state }));
   const u = new URL("https://www.pinterest.com/oauth/");
-  Object.entries({ client_id: id, redirect_uri: redirect, response_type: "code", scope: "boards:read,boards:write,pins:read,pins:write,user_accounts:read", state }).forEach(([k, v]) => u.searchParams.set(k, v));
+  Object.entries({ client_id: id, redirect_uri: redirect, response_type: "code", scope: "boards:read,boards:write,boards:read_secret,boards:write_secret,pins:read,pins:write,pins:read_secret,pins:write_secret,user_accounts:read", state }).forEach(([k, v]) => u.searchParams.set(k, v));
   console.log(u.toString());
 } else if (arg.startsWith("--finish=")) {
   const url = new URL(arg.slice(9)); const { state } = JSON.parse(readFileSync(PEND, "utf8"));

@@ -184,7 +184,7 @@ def pin_token():
     return d['access_token']
 
 def pin_board(A, name):
-    boards = j('GET', 'https://api.pinterest.com/v5/boards?page_size=100', headers=A).get('items', [])
+    boards = j('GET', 'https://api.pinterest.com/v5/boards?page_size=100&privacy=ALL', headers=A).get('items', [])
     b = next((x for x in boards if x['name'].lower() == name.lower()), None)
     if not b: raise Fail(f'Pinterest board "{name}" not found' + (' (make it once by hand as a SECRET board: the API may not create secret boards)' if name == TEST_BOARD else ''))
     if name == TEST_BOARD and b.get('privacy') != 'SECRET': raise Fail(f'"{TEST_BOARD}" must be a SECRET board')
@@ -207,7 +207,7 @@ def pin_post(item, path, test):
             if st.get('status') == 'failed': raise Fail('Pinterest video processing failed')
             time.sleep(10)
         else: raise Fail('Pinterest video processing took over 15 minutes')
-        pin['media_source'] = {'source_type': 'video_id', 'media_id': mr['media_id'], 'cover_image_key_frame_time': (item.get('cover_ms') or 1000) / 1000}
+        pin['media_source'] = {'source_type': 'video_id', 'media_id': mr['media_id'], 'cover_image_key_frame_time': int((item.get('cover_ms') or 1000) // 1000)}
     else:
         pin['media_source'] = {'source_type': 'image_base64', 'content_type': mimetypes.guess_type(path)[0] or 'image/png',
                                'data': base64.b64encode(open(path, 'rb').read()).decode()}
