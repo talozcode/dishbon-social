@@ -1,0 +1,45 @@
+name: post
+# Posts due, approved items from the PRIVATE repo talozcode/dishbon-social-content. This repo is public (free Actions minutes),
+# so logs say only item and platform. The Mac triggers it when an item is due (mac/dispatch.sh); the daily run is the backup.
+on:
+  schedule: [{ cron: '47 13 * * *' }]
+  workflow_dispatch:
+    inputs:
+      mode: { description: 'normal, dry-run, or test:<item id>', default: 'normal' }
+concurrency: { group: post, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: talozcode/dishbon-social-content, token: '${{ secrets.GH_PAT }}', path: content-repo }
+      - name: Post
+        env:
+          CONTENT_DIR: ${{ github.workspace }}/content-repo
+          CONTENT_REPO: talozcode/dishbon-social-content
+          GH_PAT: ${{ secrets.GH_PAT }}
+          META_TOKEN: ${{ secrets.META_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_CHANNEL_ID: ${{ secrets.YT_CHANNEL_ID }}
+          PINTEREST_TOKEN_JSON: ${{ secrets.PINTEREST_TOKEN_JSON }}
+          MODE: ${{ inputs.mode || 'normal' }}
+        run: |
+          case "$MODE" in
+            dry-run) python3 post.py --dry-run ;;
+            test:*)  python3 post.py --test "${MODE#test:}" ;;
+            *)       python3 post.py ;;
+          esac
+      - name: Save the log to the content repo
+        if: always()
+        working-directory: content-repo
+        run: |
+          git config user.name "dishbon-social bot"; git config user.email "actions@users.noreply.github.com"
+          git add posted.json logs/test-results.json 2>/dev/null || true
+          git diff --cached --quiet || (git commit -q -m "log $(date -u '+%F %H:%M')" && git pull -q --rebase && git push -q)

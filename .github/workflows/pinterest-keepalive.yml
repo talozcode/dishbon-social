@@ -1,0 +1,21 @@
+name: pinterest-keepalive
+# Pinterest keys last 30 days: renew when under 10 days are left and store the new key back in the secret.
+on:
+  schedule: [{ cron: '23 3 * * 1' }]
+  workflow_dispatch:
+    inputs:
+      force: { description: 'renew now (1)', default: '0' }
+permissions: { contents: read }
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pynacl
+      - env:
+          PINTEREST_TOKEN_JSON: ${{ secrets.PINTEREST_TOKEN_JSON }}
+          PINTEREST_APP_ID: ${{ secrets.PINTEREST_APP_ID }}
+          PINTEREST_APP_SECRET: ${{ secrets.PINTEREST_APP_SECRET }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+          FORCE: ${{ inputs.force || '0' }}
+        run: python3 tools/pinterest_keepalive.py
