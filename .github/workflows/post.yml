@@ -2,7 +2,9 @@ name: post
 # Posts due, approved items from the PRIVATE repo talozcode/dishbon-social-content. This repo is public (free Actions minutes),
 # so logs say only item and platform. The Mac triggers it when an item is due (mac/dispatch.sh); the daily run is the backup.
 on:
-  schedule: [{ cron: '47 13 * * *' }]
+  schedule:
+    - cron: '47 13 * * *'   # daily backup post run
+    - cron: '17 2 * * 1'    # Monday health check: dry run of every key and account (fails and emails if a key broke)
   workflow_dispatch:
     inputs:
       mode: { description: 'normal, dry-run, or test:<item id>', default: 'normal' }
@@ -29,7 +31,7 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           YT_CHANNEL_ID: ${{ secrets.YT_CHANNEL_ID }}
           PINTEREST_TOKEN_JSON: ${{ secrets.PINTEREST_TOKEN_JSON }}
-          MODE: ${{ inputs.mode || 'normal' }}
+          MODE: ${{ inputs.mode || (github.event.schedule == '17 2 * * 1' && 'dry-run') || 'normal' }}
         run: |
           case "$MODE" in
             dry-run) python3 post.py --dry-run ;;
