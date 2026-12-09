@@ -244,7 +244,7 @@ def main():
     failures = 0; done_items = 0
     for item in items:
         if not TEST and not DRY and done_items >= MAX_POSTS: break
-        if not DRY:
+        if not DRY or CI:   # on GitHub the media comes from the private content repo's release
             try: ensure_media(item)
             except Exception as e: log(item.get('id'), 'media download failed:', e)
         problems = check_item(item)
@@ -274,8 +274,9 @@ def main():
             try: fn(); log(f'{name}: key and account OK')
             except Exception as e: log(f'{name}: PROBLEM {e}'); failures += 1
         try:
-            e = envfile('dishbon-youtube.env'); j('POST', 'https://oauth2.googleapis.com/token', {'client_id': e['YT_CLIENT_ID'],
-              'client_secret': e['YT_CLIENT_SECRET'], 'refresh_token': e['YT_REFRESH_TOKEN'], 'grant_type': 'refresh_token'}); log('youtube: key OK')
+            e = envfile('dishbon-youtube.env'); g = lambda k: os.environ.get(k) or e[k]
+            j('POST', 'https://oauth2.googleapis.com/token', {'client_id': g('YT_CLIENT_ID'), 'client_secret': g('YT_CLIENT_SECRET'),
+              'refresh_token': g('YT_REFRESH_TOKEN'), 'grant_type': 'refresh_token'}); log('youtube: key OK')
         except Exception as ex: log(f'youtube: PROBLEM {ex}'); failures += 1
     return 1 if failures else 0
 
