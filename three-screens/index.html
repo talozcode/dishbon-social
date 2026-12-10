@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Three screens to see</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work
+   IDEA a review sheet: each change, what the owner now reads, one yes to give
+   PICTURE the real rendered screens, side by side with the words that changed
+   COLOUR white ground, ink, Dishbon teal for the ask, claret for the one open question
+   TYPE Libre Franklin 800 + Libre Franklin
+   LAYOUT title and ask on top; three bands, words left, screens right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12181a);--ink:light-dark(#151a1c,#e8eef0);--mute:light-dark(#55605f,#9fb0b2);--line:light-dark(#dfe5e6,#2a3437);--teal:light-dark(#0b6f78,#5cc6cf);--claret:light-dark(#990f3d,#f08aa8);--tint:light-dark(#f2f7f7,#1a2326)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-weight:800;font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:0 0 10px}
+.lead{font-size:17px;max-width:62ch;margin:0}
+.ask{margin-top:16px;padding:14px 16px;background:var(--tint);border-left:3px solid var(--teal);max-width:62ch}
+.row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+.id{font-size:14px;color:var(--mute);margin:0 0 4px}
+.said{margin:12px 0;padding:0;list-style:none}
+.said li{padding:8px 0;border-top:1px solid var(--line)}
+.said b{display:block;font-size:14px;color:var(--mute);font-weight:600}
+.q{margin-top:14px;padding:12px 14px;border:1px solid var(--claret);border-radius:6px}
+.q b{color:var(--claret)}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.shots.wide{grid-template-columns:minmax(0,1fr)}
+figure{margin:0}
+figure img{display:block;width:100%;border:1px solid var(--line);border-radius:6px;background:#fff}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.yes{font-weight:600;color:var(--teal)}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<section class="band"><div class="wrap">
+<h1>Three screens to see before I close them</h1>
+<p class="lead">These three change what owners read most, so the plan says you see each one rendered. All three are merged on the preview and pass every test.</p>
+<div class="ask">Reply <span class="yes">yes to all</span>, or name the one you want changed. One wording choice is yours, in the first item.</div>
+</div></section>
+
+<section class="band"><div class="wrap row">
+<div>
+<p class="id">K-03, stock results</p>
+<h2>The top line now says the money lost, not the net</h2>
+<p>Before, an item that came in short quietly cancelled one that went missing, so a $212 loss could read as "about $22". Now the loss is the headline, and anything that looks short gets its own line telling the owner to recount it.</p>
+<ul class="said">
+<li><b>Before</b>Actual food cost 10.5%, recipes say 10.3%: 0.2 points over, about $22.</li>
+<li><b>Now, line 1</b>About $212 more butter went out than your recipes used.</li>
+<li><b>Line 2</b>Actual food cost 10.5%, recipes say 10.3%.</li>
+<li><b>Line 3, when something looks short</b>$193 less eggs went out than your recipes used. Recount it, or log a missing delivery.</li>
+</ul>
+<div class="q"><b>Your call.</b> With two or more short items, line 3 reads "2 items show less went out. Recount them, or log a missing delivery." I find that clumsy. I suggest: "Less went out than your recipes used on 2 items. Recount them, or log a missing delivery." Say which.</div>
+</div>
+<div class="shots">
+<figure><img src="img/k03-390.png" alt="Stock results on a phone: the loss headline, the food cost line and the recount line"><figcaption>Phone, 390</figcaption></figure>
+<figure><img src="img/k03-1277.png" alt="Stock results on a laptop"><figcaption>Laptop, 1277</figcaption></figure>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap row">
+<div>
+<p class="id">M-02, dishes</p>
+<h2>A profitable dish over its limit says Push it, and the limit still leads</h2>
+<p>Lemon pepper wings are over the 25% limit but earn well per plate. The list calls them Push it instead of Raise it. On the dish page the first sentence still names the limit, and raising the price stays the recommended fix.</p>
+<ul class="said">
+<li><b>Dish page</b>Food cost is 28.4%, over your 25% limit. Profit per plate is $8.60, before rent and wages.</li>
+</ul>
+</div>
+<div class="shots">
+<figure><img src="img/m02-dishes-390.png" alt="Dishes list: Raise it on two dishes, Push it on the wings"><figcaption>Dishes, phone</figcaption></figure>
+<figure><img src="img/m02-wings-390.png" alt="Wings dish page: Push it, over the 25% limit, Raise the price recommended"><figcaption>Wings page, phone</figcaption></figure>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap row">
+<div>
+<p class="id">L-04, kitchen labels</p>
+<h2>The allergen line prints as large and bold as the dates</h2>
+<p>Before, "Contains" was the smallest, lightest text on the label, the one line a cook most needs to read across a walk-in. Now it matches the dates. On a label with many allergens the line wraps to three rows and still fits.</p>
+</div>
+<div class="shots">
+<figure><img src="img/l04-before.png" alt="Label before: allergens in small regular text"><figcaption>Before</figcaption></figure>
+<figure><img src="img/l04-after.png" alt="Label after: allergens in large bold text"><figcaption>After</figcaption></figure>
+</div>
+</div></section>
