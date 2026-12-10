@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Dishbon POS feasibility</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a feasibility finding for the founder
+   IDEA a climb: nine parts of a POS as steps that get steeper, with a line where one person can no longer carry it
+   PICTURE the difficulty ladder: nine bars growing in length and warming in colour, the "team needed" line drawn across
+   COLOUR white ground, Dishbon ink #13232A, teal #367583 for doable, saffron #E7AA41 for hard, clay #b4533a for hardest
+   TYPE Red Hat Display + Figtree
+   LAYOUT laptop: verdict left, two key figures right, ladder full width, then for/against in two columns, market row, path; phone: one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1a1f);--ink:light-dark(#13232A,#e8f0f2);--soft:light-dark(#56676e,#9db0b6);--line:light-dark(#dfe6e8,#24363d);--panel:light-dark(#f3f7f8,#14262d);--teal:light-dark(#367583,#6fb3c2);--teal-bg:light-dark(#e6f0f2,#16323a);--saffron:#E7AA41;--saffron-bg:light-dark(#fdf3e2,#3a2e17);--clay:light-dark(#b4533a,#e08a72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1140px;margin:0 auto}
+h1,h2,h3{font-family:"Red Hat Display",Figtree,sans-serif;letter-spacing:-.02em;line-height:1.12;margin:0}
+h1{font-size:clamp(30px,4.2vw,46px)}
+h2{font-size:clamp(22px,2.4vw,28px);margin-bottom:14px}
+h3{font-size:18px;margin-bottom:6px}
+p{margin:0 0 10px}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 44px;align-items:end}
+.lead{font-size:18px;margin-top:12px;max-width:60ch}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fig{background:var(--panel);border-radius:14px;padding:14px 16px}
+.fig b{display:block;font:800 30px/1.1 "Red Hat Display",sans-serif;color:var(--teal)}
+.fig span{font-size:14px;color:var(--soft)}
+.ladder{margin-top:30px;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:6px 16px;align-items:center}
+.row .name{font-weight:600}
+.row .name small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.bar{height:34px;border-radius:8px;display:flex;align-items:center;padding:0 12px;color:#fff;font-weight:700;font-size:14px;white-space:nowrap}
+.why{grid-column:2;font-size:14px;color:var(--soft);margin-bottom:6px}
+.cut{grid-column:1/-1;border-top:2px dashed var(--clay);margin:8px 0 6px;position:relative;height:0}
+.cut span{position:absolute;right:0;top:-12px;background:var(--bg);padding:0 8px;font-size:13px;font-weight:700;color:var(--clay)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 44px}
+ul{margin:0;padding-left:18px}li{margin-bottom:8px}
+.mk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.mk div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.mk b{font:800 26px "Red Hat Display",sans-serif}
+.mk span{display:block;font-size:14px;color:var(--soft)}
+.path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.step{border:1px solid var(--line);border-radius:14px;padding:16px}
+.step.rec{border:2px solid var(--teal);background:var(--teal-bg)}
+.step small{display:block;font-weight:700;color:var(--teal);margin-bottom:4px}
+.verdict{background:var(--teal-bg);border-radius:14px;padding:18px 20px;font-size:17px}
+.note{font-size:13px;color:var(--soft)}
+.src a{color:var(--teal)}
+@media(max-width:820px){.top,.two,.path,.mk{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.why{grid-column:1}}
+</style>
+
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>A POS for Dishbon is doable, but only a small one makes sense, and not yet</h1>
+      <p class="lead">The software is within reach: card payments are a solved problem and Dishbon already holds the dishes, prices and costs. What is hard is everything around the software: never going down during service, support at night, and winning owners away from Toast, Square and Clover.</p>
+    </div>
+    <div class="figs">
+      <div class="fig"><b>2 to 3 months</b><span>a simple counter mode for cafes, bakeries and food trucks, one builder</span></div>
+      <div class="fig"><b>12 to 18 months</b><span>a full table-service POS, with a team and round-the-clock support</span></div>
+    </div>
+  </div>
+
+  <div class="ladder" id="ladder"></div>
+  <p class="note" style="margin-top:10px">Time estimates are mine, for one builder working with Claude; they are judgements, not quotes.</p>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap two">
+  <div>
+    <h2>Why it could make sense</h2>
+    <ul>
+      <li><b>It completes the loop.</b> Dishbon knows what a dish costs; a POS knows what sold. Together: real profit per dish with no importing.</li>
+      <li><b>Payment income.</b> A share of card fees can be worth more than the $39 subscription. On $40,000 a month of card sales, 0.3% is $120 a month per location.</li>
+      <li><b>A wedge for new places.</b> A new cafe choosing its first system could start on Dishbon for everything.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Why it mostly does not, today</h2>
+    <ul>
+      <li><b>A different business.</b> Dishbon is checked a few times a week. A POS must work every second of service; one Friday-night outage loses the customer.</li>
+      <li><b>Support.</b> POS customers call during service, nights and weekends. For a one-person company that is the breaking point.</li>
+      <li><b>The competition gives the software away.</b> Square starts at $0 a month; all of them earn on card fees and bundle hardware, payroll and lending.</li>
+      <li><b>Owners rarely switch.</b> The realistic customers are new places and very small sellers, not the established restaurants Dishbon targets.</li>
+      <li><b>Focus.</b> Dishbon's edge is invoices and food cost on top of any POS. A POS turns Square and Toast from partners into competitors.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>The market Dishbon would enter</h2>
+  <div class="mk">
+    <div><b>about 20%</b><span>Clover's share of small US restaurants (175,000 locations)</span></div>
+    <div><b>17%</b><span>Toast (145,000 locations)</span></div>
+    <div><b>13%</b><span>Square</span></div>
+  </div>
+  <p>Software prices: Square for Restaurants from $0 a month, Toast from $69, Clover bundles $135 to $354. Card processing is 85% or more of what a restaurant pays for its POS in a year, which is where these companies earn. In the analyst survey behind the share figures, the 37 owners asked liked their current provider and were not looking to leave.</p>
+  <p class="note">I found no reliable public figure for how often restaurants switch POS, so "rarely" rests on that survey, not on a hard number.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>If it ever happens: the order that fits Dishbon</h2>
+  <div class="path">
+    <div class="step rec"><small>Now, through launch</small><h3>No POS</h3><p>The Square connection already approved gives Dishbon sales by dish from the POS owners already have. Most of the benefit, none of the risk.</p></div>
+    <div class="step"><small>After launch, if owners ask</small><h3>Counter mode</h3><p>Tap the dishes, take a card with a Stripe reader or the phone, digital receipt. No tables, no kitchen printing. Needs a phone app shell. Opens payment income.</p></div>
+    <div class="step"><small>Only with a team and funding</small><h3>Full table service</h3><p>Tables, split checks, courses, kitchen printers and screens, offline mode, tax and tip rules, installs and 24/7 support.</p></div>
+  </div>
+  <p class="verdict" style="margin-top:18px"><b>Verdict.</b> Feasible, and worth revisiting when two things are true: owners are asking for it, and Dishbon earns enough for at least one more person on support. Until then it would pull focus from what Dishbon is best at.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap src">
+  <h2>Sources, read 10/12/2026</h2>
+  <ul class="note">
+    <li><a href="https://stripe.com/terminal">Stripe Terminal</a>: readers $59 to $299, 2.7% + 5¢ in person, Tap to Pay on iPhone and Android (+10¢ an authorization); <a href="https://docs.stripe.com/terminal/features/operate-offline/overview">offline payments</a> are stored on the device and forwarded later, on supported readers.</li>
+    <li><a href="https://www.paymentsdive.com/news/toast-clover-battle-for-small-eateries/809108/">Payments Dive on Baird's report</a>, 08/01/2026: the share figures and the owner survey.</li>
+    <li><a href="https://nineguides.com/suppliers/pos-system-comparison/">NineGuides POS comparison</a>, October 2026: software prices and the share of cost that is card processing.</li>
+    <li><a href="https://www.pcisecuritystandards.org/standards/pa-dss/">PCI Security Standards Council</a>: the old payment-app standard retired in 2022; card data kept inside a validated reader keeps the software maker's duties light.</li>
+    <li><a href="https://www.mass.gov/directive/directive-16-1-recordkeeping-requirements-for-sales-and-use-tax-vendors-utilizing-point-of-sale-pos-systems">Massachusetts Directive 16-1</a>, <a href="https://cdtfa.ca.gov/industry/restaurant-owners/industry-topics.htm">California CDTFA</a>, <a href="https://www.irs.gov/businesses/small-businesses-self-employed/tip-recordkeeping-and-reporting">IRS tip reporting</a>, <a href="https://www.dol.gov/agencies/whd/fact-sheets/15-tipped-employees-flsa">US Labor tip pooling</a>: what a POS must record and get right.</li>
+  </ul>
+</div></section>
+
+<script>
+{
+const R = [
+  ["Order screen and menu","2 to 4 weeks",18,"teal","Dishbon already has dishes, prices and costs; this is a tap-to-order screen on top."],
+  ["Sales feeding food cost","days",14,"teal","The reason to do it: every sale updates Dishbon's numbers at once."],
+  ["Taking a card","3 to 6 weeks",30,"teal","Stripe Terminal handles the card; Dishbon never touches card data. Tap to Pay needs a phone app."],
+  ["Receipts, kitchen tickets, drawer","4 to 8 weeks",42,"saffron","Printers are the classic pain: many models, paper out, lost tickets. Never fully done."],
+  ["Restaurant workflows","3 to 6 months",58,"saffron","Tables, split checks, courses, modifiers, voids, discounts, tips, shifts, permissions."],
+  ["Tax and tip rules","ongoing",68,"saffron","Sales tax by state and city, to-go against dine-in, mandatory gratuity, IRS tip reporting."],
+  null,
+  ["Working without internet","a rebuild",80,"clay","Offline orders and offline card payments change how the app is built."],
+  ["Hardware, setup and support","a team",90,"clay","Devices, installs, staff training, support during service, nights and weekends."],
+  ["Winning the customer","years",100,"clay","Owners rarely switch; the big three bundle hardware and payroll and often charge $0 for software."],
+];
+const col = { teal: "var(--teal)", saffron: "#c98a1e", clay: "var(--clay)" };
+document.getElementById("ladder").innerHTML = R.map((r, i) => r === null
+  ? '<div class="row"><div class="cut"><span>Above this line, one person can build it. Below it, it takes a company.</span></div></div>'
+  : `<div class="row"><div class="name">${i < 6 ? i + 1 : i}. ${r[0]}<small>${r[1]}</small></div><div class="bar" style="width:${r[2]}%;background:${col[r[3]]}">${r[3] === "teal" ? "Easy" : r[3] === "saffron" ? "Medium to hard" : "Hardest"}</div><div class="why">${r[4]}</div></div>`).join("");
+}
+</script>
