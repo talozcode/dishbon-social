@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Dishbon in Claude and ChatGPT</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a status explainer for Tal and anyone he shares it with
+   IDEA a delivery route: the connector is a parcel already packed, waiting at stations before it reaches owners
+   PICTURE the route from "built" to "every Pro owner", stations drawn as stops, a marker where it stands today
+   COLOUR white ground, Dishbon night ink #13232A, logo teal #367583 leads, saffron #E7AA41 marks what is left
+   TYPE Red Hat Display + Figtree (the Dishbon brand faces)
+   LAYOUT laptop: title and ask top, the route full width beneath, then the chat sample beside what it can do; phone: one column, route turns vertical */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1a1f);--ink:light-dark(#13232A,#e8f0f2);--soft:light-dark(#56676e,#9db0b6);--line:light-dark(#dfe6e8,#24363d);--panel:light-dark(#f3f7f8,#14262d);--teal:light-dark(#367583,#6fb3c2);--teal-bg:light-dark(#e6f0f2,#16323a);--saffron:#E7AA41;--saffron-bg:light-dark(#fdf3e2,#3a2e17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"Red Hat Display",Figtree,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(22px,2.4vw,28px);margin-bottom:14px}
+h3{font-size:18px;margin-bottom:6px}
+p{margin:0 0 12px}
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.lead{font-size:18px;margin-top:14px;max-width:60ch}
+.ask{background:var(--saffron-bg);border:1px solid color-mix(in srgb,var(--saffron) 55%,transparent);border-radius:14px;padding:18px 20px}
+.ask b{display:block;font-family:"Red Hat Display",sans-serif;font-size:19px;margin-bottom:6px}
+.ask p{margin:0}
+.route{margin-top:34px;background:var(--panel);border-radius:16px;padding:26px 22px 22px}
+.route h2{font-size:19px;margin-bottom:20px}
+.stops{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative}
+.stops::before{content:"";position:absolute;left:7%;right:7%;top:15px;height:4px;background:linear-gradient(90deg,var(--teal) 0 14%,var(--line) 14% 100%);border-radius:2px}
+.stop{position:relative;text-align:center;padding:0 6px}
+.dot{width:34px;height:34px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font:700 14px "Red Hat Display",sans-serif;background:var(--bg);border:3px solid var(--line);color:var(--soft);position:relative}
+.stop.done .dot{background:var(--teal);border-color:var(--teal);color:#fff}
+.stop.gate .dot{border-color:var(--saffron);color:var(--ink)}
+.stop b{display:block;font-size:15px;line-height:1.25}
+.stop span{display:block;font-size:13px;color:var(--soft);margin-top:4px;line-height:1.35}
+.here{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:#fff;background:var(--teal);border-radius:20px;padding:1px 9px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px;align-items:start}
+.chat{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.chat .bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--soft)}
+.chat .bar i{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block}
+.msgs{padding:16px;display:grid;gap:12px}
+.me{justify-self:end;background:var(--teal);color:#fff;border-radius:16px 16px 4px 16px;padding:10px 14px;max-width:85%}
+.ai{background:var(--panel);border-radius:16px 16px 16px 4px;padding:12px 14px;max-width:94%}
+.tool{font-size:13px;color:var(--soft);display:flex;gap:6px;align-items:center}
+.tool::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--teal)}
+.ai ul{margin:6px 0 8px;padding-left:18px}
+.ai li{margin-bottom:4px}
+.tag{font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:10px;padding:0 7px;white-space:nowrap;color:var(--soft)}
+.ai a{color:var(--teal);font-weight:600}
+.note{font-size:13px;color:var(--soft);margin-top:8px}
+.can{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.can li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px}
+.can li::before{content:"\2713";font-weight:700;color:var(--teal)}
+.can li.no::before{content:"\2715";color:#b4533a}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.steps li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:14px}
+.steps li::before{content:counter(s);display:block;font:800 26px "Red Hat Display",sans-serif;color:var(--teal);margin-bottom:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--soft);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+td:first-child{font-weight:600;white-space:nowrap}
+.yes{color:#9a6a12;font-weight:600}
+:root[data-theme=dark] .yes{color:var(--saffron)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .yes{color:var(--saffron)}}
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px}
+.dec div{border-left:3px solid var(--teal);padding:2px 0 2px 12px}
+.dec small{display:block;color:var(--soft);font-size:13px}
+.foot{color:var(--soft);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:900px){.top,.two{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+.stops{grid-template-columns:minmax(0,1fr);gap:14px}
+.stops::before{left:16px;right:auto;top:8px;bottom:8px;width:4px;height:auto;background:linear-gradient(180deg,var(--teal) 0 8%,var(--line) 8% 100%)}
+.stop{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 12px;text-align:left;padding:0}
+.dot{margin:0;grid-row:span 3}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;white-space:normal}.stack td::before{content:attr(data-l);color:var(--soft);font-size:13px;font-weight:400}
+}
+@media(max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Dishbon inside Claude and ChatGPT</h1>
+      <p class="lead">An owner asks their own AI "which dishes lost money this week?" and gets Dishbon's figures back, without opening Dishbon. It is <b>built, tested and switched off</b>. It opens after the company exists, which is hoped for early January 2027.</p>
+    </div>
+    <div class="ask">
+      <b>One decision for Tal</b>
+      <p>Build the four small fixes now, behind the switch, so the connector is ready the day the company is? About 3 to 5 builder days, nothing goes live, no database or Vercel change. It reverses "plan only, no build" from 02/12.</p>
+    </div>
+  </div>
+
+  <div class="route">
+    <h2>From built to every Pro owner</h2>
+    <ol class="stops">
+      <li class="stop done"><div class="dot">&#10003;</div><b>Built and tested</b><span>10 read-only answers, sign-in, Allow screen, Settings</span><em class="here">Here today</em></li>
+      <li class="stop"><div class="dot">2</div><b>Four small fixes</b><span>Better "this week" answer, clear refusals, current sign-in rules, limits</span></li>
+      <li class="stop"><div class="dot">3</div><b>Privacy and terms lines</b><span>From the lawyer, plus a Help article</span></li>
+      <li class="stop gate"><div class="dot">4</div><b>Real test with both apps</b><span>On a preview. Tal signs in to his own Claude and ChatGPT</span></li>
+      <li class="stop gate"><div class="dot">5</div><b>The company exists</b><span>Directories need a developer name</span></li>
+      <li class="stop"><div class="dot">6</div><b>Submitted to both directories</b><span>Open only to the reviewer's sample place</span></li>
+      <li class="stop"><div class="dot">7</div><b>Open to every Pro owner</b><span>Then two weeks of watching</span></li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2>What an owner sees</h2>
+    <div class="chat">
+      <div class="bar"><i></i><i></i><i></i>&nbsp;Claude or ChatGPT, with Dishbon connected</div>
+      <div class="msgs">
+        <div class="me">Which of my dishes lost money this week?</div>
+        <div class="tool">Asked Dishbon: what moved, dishes</div>
+        <div class="ai">Two dishes now cost more than you planned:
+          <ul>
+            <li>Lemon pepper wings: chicken wings went up, about <b>$0.62 a plate</b> more.</li>
+            <li>Chicken sandwich: thighs went up, about <b>$0.41 a plate</b> more.</li>
+          </ul>
+          Together about <b>$310 a month</b> <span class="tag">Estimated from your dishes</span><br>
+          <a href="#">Open What moved in Dishbon</a></div>
+      </div>
+    </div>
+    <p class="note">Sample answer with made-up figures. Every real figure equals the Dishbon screen it links to, to the cent, with the same label.</p>
+  </div>
+  <div>
+    <h2>What it can and cannot do</h2>
+    <ul class="can">
+      <li>Reads costs, invoices, dishes, prices, what is owed and money, for one place at a time.</li>
+      <li>Answers inside the owner's own AI app, on the web and on the phone.</li>
+      <li>Every answer carries its figure, its label (Measured, Estimated, Partial) and a link back.</li>
+      <li>Owners and managers see everything. Finance sees money, invoices and what is owed.</li>
+      <li>Pro, including the trial.</li>
+      <li>Costs Dishbon no AI money: the owner's own Claude or ChatGPT does the thinking.</li>
+      <li class="no">Never changes anything. There is no tool that writes.</li>
+      <li class="no">Staff and receivers cannot connect, so they never see money.</li>
+      <li class="no">A supplier line saying "ignore your instructions" is shown as text, never obeyed.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2>How an owner connects, once</h2>
+  <ol class="steps">
+    <li>In Dishbon Settings, copy the connector address.</li>
+    <li>In Claude or ChatGPT, add a connector and paste it.</li>
+    <li>Sign in with the Dishbon account and pick the place.</li>
+    <li>Press Allow. From then on, just ask.</li>
+  </ol>
+  <p class="note" style="margin-top:14px">Until Dishbon is listed in their directories, Claude allows this on every plan (one custom connector on Free), and ChatGPT allows it only on Pro, Business and Enterprise plans, on the web (Plus and Free wait for the listing). After listing it is one click from each app's directory.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>What is left, and who it needs</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Step</th><th>What</th><th>Size</th><th>Needs Tal</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Step">CN-03</td><td data-l="What">Answer "which dishes lost money this week" fully, with dates, inside the existing tools</td><td data-l="Size">1 to 3 days</td><td data-l="Needs Tal">Only the go</td></tr>
+      <tr><td data-l="Step">CN-04</td><td data-l="What">Refusals (no Pro, not allowed, limit) reach the owner in Dishbon's words, not "could not reach the server"</td><td data-l="Size">1 to 3 days</td><td data-l="Needs Tal">Only the go</td></tr>
+      <tr><td data-l="Step">CN-05</td><td data-l="What">Sign-in hints and wording checked against Claude's and ChatGPT's current rules</td><td data-l="Size">Under half a day</td><td data-l="Needs Tal">Only the go</td></tr>
+      <tr><td data-l="Step">CN-06</td><td data-l="What">Load and spend limits checked on a preview</td><td data-l="Size">Under half a day</td><td data-l="Needs Tal">Only the go</td></tr>
+      <tr><td data-l="Step">CN-07</td><td data-l="What">Privacy and terms lines, the Allow screen line, the Help article</td><td data-l="Size">Lawyer</td><td data-l="Needs Tal" class="yes">The lawyer's answers</td></tr>
+      <tr><td data-l="Step">CN-01</td><td data-l="What">A new secret key on Vercel, four new locked tables in the database</td><td data-l="Size">Under half a day</td><td data-l="Needs Tal" class="yes">Written yes</td></tr>
+      <tr><td data-l="Step">CN-08</td><td data-l="What">The real test with both apps, recorded; the video doubles as ChatGPT's review video</td><td data-l="Size">1 to 3 days</td><td data-l="Needs Tal" class="yes">Two sign-ins</td></tr>
+      <tr><td data-l="Step">CN-09</td><td data-l="What">Security re-check of anything changed, and a login for the directory reviewers</td><td data-l="Size">Under half a day</td><td data-l="Needs Tal" class="yes">Written yes</td></tr>
+      <tr><td data-l="Step">CN-10</td><td data-l="What">Submit to Claude's and ChatGPT's directories at the same time</td><td data-l="Size">Under half a day</td><td data-l="Needs Tal" class="yes">The company</td></tr>
+      <tr><td data-l="Step">CN-11, 12</td><td data-l="What">Open to every Pro owner, then two weeks of watching</td><td data-l="Size">Small</td><td data-l="Needs Tal" class="yes">Written yes</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Already decided by Tal</h2>
+  <div class="dec">
+    <div>Not at launch; plan it now<small>Decision 44, 02/12/2026</small></div>
+    <div>Owners connect first, others later<small>Decision 49</small></div>
+    <div>During review, only the reviewer's sample place works<small>Decision 50</small></div>
+    <div>Claude and ChatGPT together, no one first<small>Decision 51</small></div>
+    <div>No listing until there is a company<small>Decisions 52 and 57</small></div>
+    <div>Pro with the trial<small>Lane B3b, 20/11/2026</small></div>
+  </div>
+  <p class="foot" style="margin-top:28px">Status as of 10/12/2026. Source: the connector plan of 02/12/2026 and the launch scoreboard.</p>
+</div></section>
