@@ -12,7 +12,10 @@ def call(m, u, data=None, h=None):
 rel = call('GET', f'https://api.github.com/repos/{REPO}/releases/tags/content') or call('POST', f'https://api.github.com/repos/{REPO}/releases',
       json.dumps({'tag_name': 'content', 'name': 'content', 'body': 'Media for queue.json (private).'}).encode(), {'Content-Type': 'application/json'})
 have = {a['name'] for a in rel['assets']}
-files = sys.argv[1:] or sorted({x['media'] for x in json.load(open(os.path.join(HERE, 'queue.json')))['posts']})
+def media_of(x):   # media is one file or a list (carousel); pin_media is Pinterest's own picture
+    m = x['media'] if isinstance(x['media'], list) else [x['media']]
+    return m + ([x['pin_media']] if x.get('pin_media') else [])
+files = sys.argv[1:] or sorted({m for x in json.load(open(os.path.join(HERE, 'queue.json')))['posts'] for m in media_of(x)})
 for f in files:
     p = os.path.join(HERE, f); n = os.path.basename(p)
     if n in have: print('already uploaded:', n); continue

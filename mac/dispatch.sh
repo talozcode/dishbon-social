@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 try: posted = json.loads(os.environ['POSTED']); assert isinstance(posted, dict)
 except Exception: posted = {}
 now = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')
+if now < '2027-01-15 08:00': print(0); raise SystemExit   # posting starts on launch day (Tal 25/12/2026); same floor as post.py
 q = json.load(open('queue.json'))['posts']
 print(sum(1 for x in q if x.get('approved') is True and x.get('at', '9999') <= now and any(p not in posted.get(x['id'], {}) for p in x.get('platforms', []))))")
 mkdir -p logs   # (in the content folder)

@@ -6,7 +6,11 @@
                                Instagram container made and processed but not published, Pinterest secret test board
   add --only instagram,facebook to limit platforms
 
-Rules (Tal): nothing posts unless the item has "approved": true (Tal approves the wording). Each platform is logged on its own
+Media: "media" is one file (picture or video) or a list of 2 to 10 pictures (an Instagram carousel, a Facebook multi-photo
+post). "pin_media" is an optional own picture for Pinterest (pins are 2:3, feed posts 4:5).
+
+Rules (Tal): nothing posts unless the item has "approved": true (Tal approves the wording), and nothing at all posts before
+POSTING_STARTS (Tal 25/12/2026: posting starts on launch day, January 15, 2027, everything together). Each platform is logged on its own
 in posted.json, so a failed platform is retried next run and a done one is never posted twice. Before posting, every platform's
 account is checked to be Dishbon's; a wrong account stops that platform.
 Keys live in ~/.config/claude-vault (dishbon-meta.env, dishbon-youtube.env, dishbon-pinterest.json); env vars override (for CI).
@@ -23,6 +27,7 @@ G = 'https://graph.facebook.com/v24.0'
 MAX_POSTS = int(os.environ.get('MAX_POSTS', '1'))
 LIMITS = {'instagram_caption': 2200, 'instagram_hashtags': 5, 'youtube_title': 100, 'youtube_description': 5000,
           'pinterest_title': 100, 'pinterest_description': 500}
+POSTING_STARTS = '2027-01-15 08:00'   # UTC = midnight Jan 15 on the US west coast. Tal 25/12/2026. Test posts are not held.
 TEST_BOARD = 'Dishbon test'   # SECRET board, made by hand 09/12/2026
 EXPECT = {'fb_page_name': 'Dishbon', 'ig_username': 'dishbonapp', 'pinterest': 'dishbon'}   # account guards
 
@@ -79,21 +84,39 @@ def yt_description(item):
 def pin_title(item): return (item.get('title') or item['caption'].split('\n')[0])[:LIMITS['pinterest_title']]
 def pin_description(item): return (item.get('description') or item['caption']).strip()[:LIMITS['pinterest_description']]
 
+def media_list(item, platform=None):
+    """The files one platform gets. Pinterest takes pin_media when the item has one."""
+    m = item.get('pin_media') if platform == 'pinterest' and item.get('pin_media') else item.get('media')
+    return m if isinstance(m, list) else ([m] if m else [])
+def all_media(item):
+    out = media_list(item)
+    if item.get('pin_media'): out = out + media_list(item, 'pinterest')
+    return out
+
 def check_item(item):
     """Problems that stop an item before anything is sent."""
     p = []
     for k in ('id', 'at', 'media', 'caption', 'platforms'):
         if not item.get(k): p.append(f'missing {k}')
     if p: return p
-    path = os.path.join(HERE, item['media'])
-    if not os.path.exists(path): p.append(f'media not found: {item["media"]}')
+    for m in all_media(item):
+        if not os.path.exists(os.path.join(HERE, m)): p.append(f'media not found: {m}')
+    if item['at'] < POSTING_STARTS: p.append(f'time {item["at"]} UTC is before posting starts ({POSTING_STARTS} UTC)')
+    many = isinstance(item['media'], list)
+    if many and not 2 <= len(item['media']) <= 10: p.append('a carousel takes 2 to 10 pictures')
+    if many and any(os.path.splitext(m)[1].lower() in ('.mp4', '.mov', '.m4v') for m in item['media']): p.append('a carousel takes pictures only')
+    if 'pinterest' in item['platforms'] and len(media_list(item, 'pinterest')) != 1: p.append('Pinterest takes one picture or video: add pin_media')
+    for pl in item['platforms']:
+        if pl not in POSTERS: p.append(f'no poster for "{pl}" (LinkedIn is posted by hand)')
     if 'DRAFT' in json.dumps(item): p.append('text still marked DRAFT')
     if len(ig_caption(item)) > LIMITS['instagram_caption']: p.append('Instagram caption too long')
     if 'youtube' in item['platforms'] and not is_video(item): p.append('YouTube needs a video')
     if 'pinterest' in item['platforms'] and not item.get('board'): p.append('Pinterest needs a board')
     if item.get('title') and len(item['title']) > 100: p.append('title over 100 characters (YouTube and Pinterest)')
     return p
-def is_video(item): return os.path.splitext(item['media'])[1].lower() in ('.mp4', '.mov', '.m4v')
+def is_video(item, platform=None):
+    m = media_list(item, platform)
+    return len(m) == 1 and os.path.splitext(m[0])[1].lower() in ('.mp4', '.mov', '.m4v')
 
 # ---------- Meta (Instagram + Facebook) ----------
 _meta = {}
@@ -108,8 +131,17 @@ def meta():
         _meta.update(T=T, page=page, ig=ig, page_token=p['access_token'])
     return _meta
 
-def fb_post(item, path, test):
-    m = meta(); published = 'false' if test else 'true'
+def fb_post(item, paths, test):
+    m = meta(); published = 'false' if test else 'true'; path = paths[0]
+    if len(paths) > 1:   # multi-photo post: each photo uploaded unpublished, then one post holding them all
+        ids = []
+        for f in paths:
+            body, h = multipart({'access_token': m['page_token'], 'published': 'false'}, {'source': f})
+            ids.append(j('POST', f'{G}/{m["page"]}/photos', body, h)['id'])
+        data = {'message': fb_message(item), 'published': published, 'access_token': m['page_token']}
+        for i, x in enumerate(ids): data[f'attached_media[{i}]'] = json.dumps({'media_fbid': x})
+        r = j('POST', f'{G}/{m["page"]}/feed', data)
+        return {'id': r['id'], 'url': f'https://www.facebook.com/{r["id"]}', 'photos': ids}
     if is_video(item):
         body, h = multipart({'access_token': m['page_token'], 'description': fb_message(item), 'title': yt_title(item),
                              'published': published}, {'source': path})
@@ -127,9 +159,24 @@ def ig_wait(cid, T):
         time.sleep(10)
     raise Fail('Instagram processing took over 20 minutes')
 
-def ig_post(item, path, test):
-    m = meta(); T = m['T']; kind = item.get('ig_kind', 'reel' if is_video(item) else 'feed')
-    if is_video(item):   # direct (resumable) upload: no public link needed
+def ig_image_url(path):
+    """A picture needs a public link: Meta's own copy, from an unpublished, temporary photo on the Dishbon Page."""
+    m = meta()
+    body, h = multipart({'access_token': m['page_token'], 'published': 'false', 'temporary': 'true'}, {'source': path})
+    ph = j('POST', f'{G}/{m["page"]}/photos', body, h)
+    return j('GET', f'{G}/{ph["id"]}?' + urllib.parse.urlencode({'fields': 'images', 'access_token': m['page_token']}))['images'][0]['source']
+
+def ig_post(item, paths, test):
+    m = meta(); T = m['T']; path = paths[0]
+    kind = item.get('ig_kind', 'carousel' if len(paths) > 1 else 'reel' if is_video(item) else 'feed')
+    if len(paths) > 1:   # carousel: one child per picture, then the carousel itself carries the caption
+        kids = []
+        for f in paths:
+            k = j('POST', f'{G}/{m["ig"]}/media', {'image_url': ig_image_url(f), 'is_carousel_item': 'true', 'access_token': T})
+            ig_wait(k['id'], T); kids.append(k['id'])
+        c = j('POST', f'{G}/{m["ig"]}/media', {'media_type': 'CAROUSEL', 'children': ','.join(kids),
+                                                'caption': ig_caption(item), 'access_token': T})
+    elif is_video(item):   # direct (resumable) upload: no public link needed
         params = {'media_type': 'STORIES' if kind == 'story' else 'REELS', 'upload_type': 'resumable', 'access_token': T}
         if kind != 'story': params.update(caption=ig_caption(item), share_to_feed='true')
         if item.get('cover_ms') is not None: params['thumb_offset'] = str(item['cover_ms'])
@@ -138,11 +185,8 @@ def ig_post(item, path, test):
         r = j('POST', f'https://rupload.facebook.com/ig-api-upload/v24.0/{c["id"]}', open(path, 'rb').read(),
               {'Authorization': f'OAuth {T}', 'offset': '0', 'file_size': str(size)}, timeout=1800)
         if not r.get('success'): raise Fail(f'Instagram upload failed: {r}')
-    else:   # a picture needs a public link: Meta's own copy, from an unpublished photo on the Dishbon Page
-        body, h = multipart({'access_token': m['page_token'], 'published': 'false', 'temporary': 'true'}, {'source': path})
-        ph = j('POST', f'{G}/{m["page"]}/photos', body, h)
-        src = j('GET', f'{G}/{ph["id"]}?' + urllib.parse.urlencode({'fields': 'images', 'access_token': m['page_token']}))['images'][0]['source']
-        params = {'image_url': src, 'access_token': T}
+    else:
+        params = {'image_url': ig_image_url(path), 'access_token': T}
         if kind == 'story': params['media_type'] = 'STORIES'
         else: params['caption'] = ig_caption(item)
         c = j('POST', f'{G}/{m["ig"]}/media', params)
@@ -153,7 +197,8 @@ def ig_post(item, path, test):
     return {'id': pub['id'], 'url': link}
 
 # ---------- YouTube ----------
-def yt_post(item, path, test):
+def yt_post(item, paths, test):
+    path = paths[0]
     e = envfile('dishbon-youtube.env'); g = lambda k: os.environ.get(k) or e[k]
     tok = j('POST', 'https://oauth2.googleapis.com/token', {'client_id': g('YT_CLIENT_ID'), 'client_secret': g('YT_CLIENT_SECRET'),
             'refresh_token': g('YT_REFRESH_TOKEN'), 'grant_type': 'refresh_token'})['access_token']
@@ -190,14 +235,15 @@ def pin_board(A, name):
     if name == TEST_BOARD and b.get('privacy') != 'SECRET': raise Fail(f'"{TEST_BOARD}" must be a SECRET board')
     return b['id']
 
-def pin_post(item, path, test):
+def pin_post(item, paths, test):
+    path = paths[0]
     A = {'Authorization': 'Bearer ' + pin_token()}
     me = j('GET', 'https://api.pinterest.com/v5/user_account', headers=A)
     if EXPECT['pinterest'] not in (me.get('username', '') + me.get('business_name', '')).lower(): raise Fail(f'Pinterest account is {me.get("username")}, not Dishbon')
     board = pin_board(A, TEST_BOARD if test else item['board'])
     pin = {'board_id': board, 'title': pin_title(item), 'description': pin_description(item)}
     if item.get('link'): pin['link'] = item['link']
-    if is_video(item):
+    if is_video(item, 'pinterest'):
         mr = j('POST', 'https://api.pinterest.com/v5/media', json.dumps({'media_type': 'video'}).encode(), {**A, 'Content-Type': 'application/json'})
         body, h = multipart(mr['upload_parameters'], {'file': path})
         http('POST', mr['upload_url'], body, h, timeout=1800)
@@ -215,17 +261,17 @@ def pin_post(item, path, test):
     return {'id': r['id'], 'url': f'https://www.pinterest.com/pin/{r["id"]}/'}
 
 def ensure_media(item):
-    path = os.path.join(HERE, item['media'])
-    if os.path.exists(path): return path
+    missing = [os.path.join(HERE, m) for m in all_media(item) if not os.path.exists(os.path.join(HERE, m))]
     repo, token = os.environ.get('CONTENT_REPO'), os.environ.get('GH_PAT')
-    if not (repo and token): return path
+    if not (missing and repo and token): return
     A = {'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json'}
     rel = j('GET', f'https://api.github.com/repos/{repo}/releases/tags/content', headers=A)
-    asset = next((a for a in rel.get('assets', []) if a['name'] == os.path.basename(path)), None)
-    if not asset: return path
-    data = urllib.request.urlopen(urllib.request.Request(asset['url'], headers={**A, 'Accept': 'application/octet-stream'}), timeout=900).read()
-    os.makedirs(os.path.dirname(path), exist_ok=True); open(path, 'wb').write(data); log(item['id'], 'media downloaded')
-    return path
+    for path in missing:
+        asset = next((a for a in rel.get('assets', []) if a['name'] == os.path.basename(path)), None)
+        if not asset: continue
+        data = urllib.request.urlopen(urllib.request.Request(asset['url'], headers={**A, 'Accept': 'application/octet-stream'}), timeout=900).read()
+        os.makedirs(os.path.dirname(path), exist_ok=True); open(path, 'wb').write(data)
+    log(item['id'], 'media downloaded')
 
 POSTERS = {'instagram': ig_post, 'facebook': fb_post, 'youtube': yt_post, 'pinterest': pin_post}
 
@@ -233,6 +279,8 @@ POSTERS = {'instagram': ig_post, 'facebook': fb_post, 'youtube': yt_post, 'pinte
 def main():
     queue = load('queue.json', {'posts': []})['posts']; posted = load('posted.json', {})
     now = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')
+    if not TEST and not DRY and now < POSTING_STARTS:
+        log(f'posting starts {POSTING_STARTS} UTC (Tal 25/12/2026): nothing posts before then'); return 0
     if TEST:
         items = [x for x in queue if x['id'] == TEST_ID]
         if not items: raise SystemExit(f'no item {TEST_ID} in queue.json')
@@ -255,12 +303,14 @@ def main():
             if CI: log(f"{item.get('id')}  {state}  " + ('OK' if not problems else f'{len(problems)} problem(s), run the dry run on the Mac'))
             else: log(f"{item.get('id')}  at {item.get('at')} UTC  {state}  -> {', '.join(plats)}  " + ('OK' if not problems else 'PROBLEMS: ' + '; '.join(problems)))
             continue
+        if TEST: problems = [x for x in problems if 'before posting starts' not in x]   # tests go to private places
         if problems: log(item.get('id'), 'skipped:', f'{len(problems)} problem(s)' if CI else '; '.join(problems)); failures += 1; continue
-        path = os.path.join(HERE, item['media']); rec = posted.setdefault(item['id'], {}) if not TEST else {}
+        rec = posted.setdefault(item['id'], {}) if not TEST else {}
         for p in plats:
             if p in rec: continue
             try:
-                r = POSTERS[p](item, path, TEST); r['at'] = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+                paths = [os.path.join(HERE, m) for m in media_list(item, p)]
+                r = POSTERS[p](item, paths, TEST); r['at'] = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
                 log(f'{item["id"]} {p}: {"TEST " if TEST else ""}ok' + ('' if CI else f' {r.get("url")}'))
                 if TEST:
                     tl = load('logs/test-results.json', []); tl.append({'item': item['id'], 'platform': p, **r}); save('logs/test-results.json', tl)
