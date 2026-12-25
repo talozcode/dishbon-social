@@ -78,7 +78,7 @@ def fb_message(item):
 def yt_title(item): return (item.get('title') or item['caption'].split('\n')[0])[:LIMITS['youtube_title']]
 def yt_description(item):
     d = (item.get('description') or item['caption']).strip()
-    if item.get('link'): d += f"\n\nStart free: {item['link']}"
+    if item.get('link'): d += f"\n\nTry free: {item['link']}"
     if tags(item): d += '\n\n' + ' '.join('#' + t for t in tags(item, 3))
     return d[:LIMITS['youtube_description']]
 def pin_title(item): return (item.get('title') or item['caption'].split('\n')[0])[:LIMITS['pinterest_title']]
